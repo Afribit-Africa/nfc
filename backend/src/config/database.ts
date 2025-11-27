@@ -3,10 +3,10 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const DATABASE_URL = process.env.DATABASE_URL;
+const DATABASE_URL = process.env.DATABASE_URL || 'postgres://localhost:5432/afribit_nfc';
 
-if (!DATABASE_URL) {
-  throw new Error('DATABASE_URL environment variable is not defined');
+if (!process.env.DATABASE_URL) {
+  console.warn('WARNING: DATABASE_URL environment variable is not defined, using fallback');
 }
 
 // Initialize Sequelize with PostgreSQL connection
