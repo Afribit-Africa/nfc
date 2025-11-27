@@ -1,12 +1,12 @@
 import { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
+import jwt, { JwtPayload } from 'jsonwebtoken';
 import { Session } from '../models/Session';
 import { Merchant } from '../models/Merchant';
 
-const JWT_SECRET = process.env.JWT_SECRET;
+const JWT_SECRET = process.env.JWT_SECRET || '';
 
 if (!JWT_SECRET) {
-  throw new Error('JWT_SECRET environment variable is not defined');
+  console.error('WARNING: JWT_SECRET environment variable is not defined');
 }
 
 export interface AuthRequest extends Request {
@@ -32,7 +32,7 @@ export async function authenticateToken(
     }
 
     // Verify JWT
-    const decoded = jwt.verify(token, JWT_SECRET) as { merchantId: string };
+    const decoded = jwt.verify(token, JWT_SECRET as string) as JwtPayload & { merchantId: string };
 
     // Check if session exists in database
     const session = await Session.findOne({
